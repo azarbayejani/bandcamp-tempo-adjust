@@ -26,3 +26,46 @@
 .pitchAdjustContainer {
   flex-grow: 1;
 }
+
+// Deliberately quiet: small, dimmed text in the page's own colors (Bandcamp
+// pages are custom-themed), under the controls rather than over them.
+.supportPrompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11px;
+
+  .mobile & {
+    margin-top: 0;
+    font-size: 13px;
+  }
+}
+
+.supportPromptText {
+  opacity: 0.7;
+}
+
+.supportPromptDismiss {
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0 6px;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  opacity: 0.7;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  // A bigger target for thumbs.
+  .mobile & {
+    padding: 6px 10px;
+  }
+}

@@ -7,6 +7,7 @@ export async function openOptions(page: Page, extensionId: string) {
 
   return {
     getDonateButton: () => page.getByRole('button', { name: 'Donate' }),
+    getReviewButton: () => page.getByRole('button', { name: 'Leave a review' }),
     getReportABugLink: () => page.getByRole('button', { name: 'report a bug' }),
   };
 }

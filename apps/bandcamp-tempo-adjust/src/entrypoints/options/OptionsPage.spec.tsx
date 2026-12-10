@@ -15,6 +15,11 @@ import {
   requestAllPermissions,
 } from '@tempo-adjust/permissions/background';
 
+import {
+  APP_STORE_REVIEW_URL,
+  CHROME_REVIEW_URL,
+  FIREFOX_REVIEW_URL,
+} from '@/utils/reviewUrl';
 import { DONATE_URL, TIP_JAR_URL } from '@/utils/tipJar';
 
 import Options from './OptionsPage';
@@ -120,6 +125,30 @@ describe('OptionsPage', () => {
     );
   });
 
+  it('asks for a review on the Chrome Web Store', async () => {
+    renderOptions();
+
+    expect(
+      await screen.findByText(/Please consider donating or leaving a review/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Leave a review' })
+    ).toHaveAttribute('href', CHROME_REVIEW_URL);
+  });
+
+  it('asks for a review on AMO in the Firefox build', async () => {
+    vi.stubEnv('FIREFOX', 'true');
+    try {
+      renderOptions();
+
+      expect(
+        await screen.findByRole('button', { name: 'Leave a review' })
+      ).toHaveAttribute('href', FIREFOX_REVIEW_URL);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('titles the tab with the extension name', async () => {
     renderOptions();
 
@@ -218,8 +247,11 @@ describe('OptionsPage', () => {
         )
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/Please consider leaving a tip/)
+        screen.getByText(/Please consider leaving a tip or a review/)
       ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Leave a review' })
+      ).toHaveAttribute('href', APP_STORE_REVIEW_URL);
       expect(
         screen.getByRole('button', { name: 'Leave a tip' })
       ).toHaveAttribute('href', TIP_JAR_URL);

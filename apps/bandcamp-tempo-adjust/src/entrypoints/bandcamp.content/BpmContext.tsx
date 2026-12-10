@@ -1,9 +1,13 @@
 import produce from 'immer';
-import React, { createContext, useReducer } from 'react';
+import React, { createContext, useReducer, useState } from 'react';
 import browser from 'webextension-polyfill';
 import { analyzeAudio } from '../../utils/analyzeAudio';
 import type { TrackInfoByUrl as TrackInfoStore } from '~/types';
 import { hasAllPermissions } from '../../utils/hasAllPermissions';
+import {
+  recordBpmDetection,
+  stopSupportPrompts,
+} from '../../utils/supportPrompt';
 import useAudio from './AudioStore';
 
 type AudioStateContext = {
@@ -12,6 +16,8 @@ type AudioStateContext = {
   loadBpms: () => void;
   setTrackBpm: (options: { bpm: number; url: string }) => void;
   trackInfoState: PageState;
+  supportPromptDue: boolean;
+  dismissSupportPrompt: () => void;
 };
 
 type BpmProviderProps = {
@@ -101,6 +107,15 @@ function BpmProvider({ children, initialTrackInfoStore }: BpmProviderProps) {
     trackInfoStore: initialTrackInfoStore,
   });
   const currTrackUrl = useAudio(({ currTrackUrl }) => currTrackUrl);
+  const [supportPromptDue, setSupportPromptDue] = useState(false);
+
+  // Only "Detect BPM" clicks count towards the support prompt, not
+  // re-analyzing or tapping a BPM in. A storage failure just means no prompt.
+  const countDetection = () => {
+    recordBpmDetection()
+      .then((due) => due && setSupportPromptDue(true))
+      .catch((error) => console.log('Could not count the detection', error));
+  };
 
   const loadBpms = React.useCallback(async () => {
     const hasAllPermissionsResponse = await hasAllPermissions();
@@ -108,6 +123,7 @@ function BpmProvider({ children, initialTrackInfoStore }: BpmProviderProps) {
       browser.runtime.sendMessage({ action: 'openOptions' });
       return;
     }
+    countDetection();
 
     Object.values(trackInfoState.trackInfoStore).forEach(
       (track) =>
@@ -172,6 +188,7 @@ function BpmProvider({ children, initialTrackInfoStore }: BpmProviderProps) {
         browser.runtime.sendMessage({ action: 'openOptions' });
         return;
       }
+      countDetection();
       loadBpm(url);
     },
     loadBpms,
@@ -180,6 +197,13 @@ function BpmProvider({ children, initialTrackInfoStore }: BpmProviderProps) {
         return;
       }
       dispatch({ type: 'BPM_LOAD_SUCCESS', url, bpm });
+    },
+    supportPromptDue,
+    dismissSupportPrompt: () => {
+      setSupportPromptDue(false);
+      stopSupportPrompts().catch((error) =>
+        console.log('Could not save the support prompt dismissal', error)
+      );
     },
   };
 

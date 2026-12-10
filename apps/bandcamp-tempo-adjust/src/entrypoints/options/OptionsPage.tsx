@@ -7,6 +7,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { extensionName } from '@/utils/extensionName';
+import { reviewUrl } from '@/utils/reviewUrl';
 import { DONATE_URL, TIP_JAR_URL } from '@/utils/tipJar';
 
 import * as css from './OptionsPage.module.css';
@@ -105,6 +106,10 @@ const Options: React.FC = () => {
     ? [...bandcampPermissions, ...discogsPermissions]
     : bandcampPermissions;
 
+  const supportAsk = import.meta.env.SAFARI
+    ? 'leaving a tip or a review'
+    : 'donating or leaving a review';
+
   const lightLogoImage = (
     <img className={css.logo} src={logo} alt={`${name} logo`} />
   );
@@ -160,9 +165,8 @@ const Options: React.FC = () => {
         </div>
         <hr className={css.divider} />
         <div className={css.center} style={{ padding: '0 20px' }}>
-          Please consider{' '}
-          {import.meta.env.SAFARI ? 'leaving a tip' : 'donating'} to support
-          continued development of the extension.
+          Please consider {supportAsk} to support continued development of the
+          extension.
         </div>
 
         <div className={css.actionContainer}>
@@ -173,6 +177,13 @@ const Options: React.FC = () => {
             onClick={import.meta.env.SAFARI ? handleOpenTipJar : undefined}
           >
             {import.meta.env.SAFARI ? 'Leave a tip' : 'Donate'}
+          </a>
+          <a
+            href={reviewUrl()}
+            role="button"
+            className={`${css.button} ${css.secondaryButton}`}
+          >
+            Leave a review
           </a>
         </div>
         <div className={`${css.center} ${css.footer}`}>

@@ -7,6 +7,7 @@ import { BpmProvider, useBpm } from './BpmContext';
 import useAudio from './AudioStore';
 import { analyzeAudio } from '../../utils/analyzeAudio';
 import { hasAllPermissions } from '../../utils/hasAllPermissions';
+import { SUPPORT_PROMPT_INTERVAL } from '../../utils/supportPrompt';
 import type { TrackInfoByUrl } from '~/types';
 
 // The polyfill alias has no default export, so BpmContext's `browser`
@@ -93,6 +94,70 @@ describe('BpmContext', () => {
 
       expect(hasAllPermissions).not.toHaveBeenCalled();
       expect(analyzeAudio).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('support prompt', () => {
+    const detect = async (times: number) => {
+      const rendered = renderBpm();
+      for (let i = 0; i < times; i++) {
+        await act(() => rendered.result.current.loadCurrentBpm());
+      }
+      return rendered;
+    };
+
+    it('is not due before the tenth detection', async () => {
+      const { result } = await detect(SUPPORT_PROMPT_INTERVAL - 1);
+
+      expect(result.current.supportPromptDue).toBe(false);
+    });
+
+    it('comes due on the tenth detection, counted across pages', async () => {
+      await detect(SUPPORT_PROMPT_INTERVAL - 1);
+      const { result } = await detect(1);
+
+      await waitFor(() => expect(result.current.supportPromptDue).toBe(true));
+    });
+
+    it('does not count re-analyzing', async () => {
+      const { result } = await detect(SUPPORT_PROMPT_INTERVAL - 1);
+
+      act(() => result.current.reloadCurrentBpm());
+      await waitFor(() => expect(analyzeAudio).toHaveBeenCalledTimes(10));
+
+      expect(result.current.supportPromptDue).toBe(false);
+    });
+
+    it('does not count a detection blocked by missing permissions', async () => {
+      await detect(SUPPORT_PROMPT_INTERVAL - 1);
+      vi.mocked(hasAllPermissions).mockResolvedValue(false);
+      vi.spyOn(fakeBrowser.runtime, 'sendMessage').mockResolvedValue(undefined);
+      const { result } = await detect(1);
+
+      expect(result.current.supportPromptDue).toBe(false);
+    });
+
+    it('never comes back once dismissed', async () => {
+      const { result } = await detect(SUPPORT_PROMPT_INTERVAL);
+      await waitFor(() => expect(result.current.supportPromptDue).toBe(true));
+
+      await act(async () => result.current.dismissSupportPrompt());
+      expect(result.current.supportPromptDue).toBe(false);
+
+      const later = await detect(SUPPORT_PROMPT_INTERVAL);
+      expect(later.result.current.supportPromptDue).toBe(false);
+    });
+
+    it('comes back ten detections later when ignored', async () => {
+      await detect(SUPPORT_PROMPT_INTERVAL);
+      const next = await detect(SUPPORT_PROMPT_INTERVAL - 1);
+      expect(next.result.current.supportPromptDue).toBe(false);
+
+      await act(() => next.result.current.loadBpms());
+
+      await waitFor(() =>
+        expect(next.result.current.supportPromptDue).toBe(true)
+      );
     });
   });
 

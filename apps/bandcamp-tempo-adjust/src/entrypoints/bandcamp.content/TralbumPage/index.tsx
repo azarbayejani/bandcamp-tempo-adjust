@@ -5,6 +5,7 @@ import type { TrackInfoByUrl } from '~/types';
 import AlbumTrackBpms from './AlbumTrackBpms';
 import { BpmProvider } from '../BpmContext';
 import CurrentTrackBpm from './CurrentTrackBpm';
+import SupportPrompt from './SupportPrompt';
 import { useAudioController } from '../useAudioController';
 import TralbumPagePitchAdjust from './PitchAdjust';
 import TralbumPageMobileTempoPanel from './MobileTempoPanel';
@@ -46,15 +47,19 @@ const TralbumPage = ({
         (isMobile ? (
           <div className={classNames(styles.container, styles.mobile)}>
             <TralbumPageMobileTempoPanel />
+            <SupportPrompt />
           </div>
         ) : (
-          <div className={styles.container}>
-            <CurrentTrackBpm />
-            <div className={styles.separator}></div>
-            <div className={styles.pitchAdjustContainer}>
-              <TralbumPagePitchAdjust />
+          <>
+            <div className={styles.container}>
+              <CurrentTrackBpm />
+              <div className={styles.separator}></div>
+              <div className={styles.pitchAdjustContainer}>
+                <TralbumPagePitchAdjust />
+              </div>
             </div>
-          </div>
+            <SupportPrompt />
+          </>
         ))}
     </BpmProvider>
   );

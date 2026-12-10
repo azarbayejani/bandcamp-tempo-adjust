@@ -94,6 +94,12 @@ body {
   opacity: 0.85;
 }
 
+.secondaryButton {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--text);
+}
+
 .logo {
   display: block;
 }
@@ -147,8 +153,11 @@ body {
 
 .actionContainer {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
   margin-top: 1rem;
+  padding: 0 20px;
   border-radius: 0.75rem;
 }
 
