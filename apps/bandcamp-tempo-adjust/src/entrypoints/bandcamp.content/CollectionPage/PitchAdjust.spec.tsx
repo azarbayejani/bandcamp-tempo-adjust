@@ -52,9 +52,7 @@ describe('PitchAdjust', () => {
 
   it('holds the audio playback rate until release when a non-Safari build runs on WebKit', () => {
     // Orion: a Chrome/Firefox build on the WebKit engine
-    vi.spyOn(navigator, 'vendor', 'get').mockReturnValue(
-      'Apple Computer, Inc.'
-    );
+    vi.stubGlobal('GestureEvent', class {});
     useAudio.getState().setPlaybackRate(1);
     render(<PitchAdjust />);
     const slider = screen.getByRole('slider');
@@ -66,6 +64,8 @@ describe('PitchAdjust', () => {
     fireEvent(slider, new Event('change', { bubbles: true }));
 
     expect(useAudio.getState().audioPlaybackRate).toBe(1.05);
+
+    vi.unstubAllGlobals();
   });
 
   it('advances the tempo ranges when I click on them', async () => {
